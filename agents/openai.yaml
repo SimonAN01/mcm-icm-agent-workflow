@@ -1,0 +1,4 @@
+interface:
+  display_name: "MCM/ICM Agent Workflow"
+  short_description: "美赛建模、英文 LaTeX 成稿、Writing DNA 润色和逐页复验"
+  default_prompt: "请使用 $mcm-icm-agent-workflow 完成美赛论文，保留指定的官方 LaTeX 版式，自动完成初验、润色与最终复验。"
