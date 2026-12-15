@@ -1,4 +1,4 @@
 interface:
   display_name: "MCM/ICM Agent Workflow"
-  short_description: "美赛建模、英文 LaTeX 成稿、Writing DNA 润色和逐页复验"
-  default_prompt: "请使用 $mcm-icm-agent-workflow 完成美赛论文，保留指定的官方 LaTeX 版式，自动完成初验、润色与最终复验。"
+  short_description: "按美赛章法逐问成稿，figures4papers 制图，Writing DNA 润色与复验"
+  default_prompt: "请使用 $mcm-icm-agent-workflow 先核实赛年和题意，按固定章法逐问求解、验证和起草。所有图先读 figures4papers 的 scientific-figure-making 技能，用 Python + Matplotlib 统一出图。保留指定的官方 LaTeX 版式和研究结果，完成逐页初验、Writing DNA 润色与复验，标明待队员核实项。"

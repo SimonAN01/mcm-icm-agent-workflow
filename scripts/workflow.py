@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Run one local MCM/ICM workflow. The host agent performs reasoning and edits."""
 import argparse
+import quality
+import figure_gate
 import json
 import os
 from pathlib import Path
@@ -33,6 +35,8 @@ def snapshot(root):
         require(not item.is_symlink(), 'Linked input: ' + name)
         if item.exists():
             result[name] = inventory(item) if item.is_dir() else digest(item)
+    if (root/figure_gate.PLAN).exists():
+        result[figure_gate.PLAN] = digest(root/figure_gate.PLAN)
     return result
 
 
@@ -99,7 +103,10 @@ def init(root, wd, args):
     if existing:
         shutil.copy2(paper / main, wd / 'received-entry.tex')
     team = team_status(paper / main, fill=True)
-    return dict(stage='DRAFT', team=team, main=main, ref=template.name, engine=args.engine,
+    plan = root / quality.PLAN
+    if not plan.exists():
+        save(plan, quality.defaults(args.tasks, bundled))
+    return dict(stage='DRAFT', quality=1, bundled=bundled, team=team, main=main, ref=template.name, engine=args.engine,
                 tasks=args.tasks, template_sha256=digest(template), reference=inventory(ref))
 
 
@@ -139,6 +146,7 @@ def build(root, wd, cfg, source, label):
         log = (work / entry.with_suffix('.log').name).read_text(errors='replace')
         require(not re.search(r'undefined (?:references|citations)|(?:Citation|Reference) .+ undefined|Missing character:', log, re.I),
                 f'Resolve references or missing characters. See {out}/compile.log')
+        figure_gate.check_compiled(root,wd,work,(work/entry.with_suffix('.fls').name).read_text(errors='replace'))
         pdf = out / 'paper.pdf'
         shutil.copy2(work / entry.with_suffix('.pdf').name, pdf)
     checked(['pdftoppm', '-png', '-r', '128', pdf, out / 'page'], root, out / 'render.log')
@@ -147,11 +155,69 @@ def build(root, wd, cfg, source, label):
     text = subprocess.check_output(['pdftotext', '-layout', pdf, '-'], timeout=90).decode()
     validate_pdf(text, pages, cfg['team'] == 'placeholder-xxx',
                  cfg['template_sha256'] == digest(BUNDLE / 'main.tex'))
-    return dict(dir=out.name, pages=pages, pdf=digest(pdf))
+    result = dict(dir=out.name, pages=pages, pdf=digest(pdf))
+    if cfg.get('quality'):
+        plan = json.loads((root / quality.PLAN).read_text())
+        (out / 'pages.txt').write_text(text)
+        layout = quality.measure(text, plan, cfg['tasks'], cfg['bundled'])
+        save(out / 'layout.json', layout)
+        require(layout['physical'] == pages, 'Text and rendered page counts disagree')
+        result['layout'] = layout
+        if label == 'review':
+            require(not layout['errors'], str(layout['errors']) + ' in ' + str(out))
+    return result
+
+
+def preview(root, wd, cfg):
+    require(cfg['stage'] == 'DRAFT' and cfg.get('quality'), 'Preview applies to new drafts')
+    unchanged(root, wd, cfg)
+    draft = root / 'paper'
+    cfg['team'] = team_status(draft / cfg['main'])
+    key = draft_key(root, cfg)
+    result = build(root, wd, cfg, draft, 'initial')
+    require(key == draft_key(root, cfg), 'Inputs changed during preview')
+    cfg['preview'] = result
+    cfg['preview_key'] = fingerprint([key,result['pdf']])
+    cfg['source_key'] = key
+    save(wd / 'review-template.json', quality.checklist(cfg['preview_key'],result['layout'],cfg['tasks']))
+
+
+def draft_key(root, cfg):
+    return fingerprint([inventory(root / 'paper'), snapshot(root), digest(root / quality.PLAN),
+                        cfg['reference'],cfg['tasks']])
+
+
+def rework(root, wd, cfg):
+    require(cfg.get('quality') and cfg['stage'] in ('DNA','REVIEW'), 'Rework before DONE only')
+    require(inventory(wd / 'reference') == cfg['reference'], 'Template reference changed')
+    require(digest(wd / cfg['before']['dir'] / 'paper.pdf') == cfg['before']['pdf'],
+            'Preflight PDF changed')
+    folder = Path(tempfile.mkdtemp(prefix='history-',dir=wd))
+    save(folder / 'current-inputs.json',snapshot(root))
+    for item in ['paper',quality.PLAN,quality.REVIEW,'.mcm/state.json',
+                 '.mcm/changes.diff','.mcm/comparison.json',REPORT]:
+        x = root / item
+        if x.is_dir():
+            shutil.copytree(x, folder / x.name)
+        elif x.is_file():
+            shutil.copy2(x, folder / x.name)
+    # Keep the frozen PDF and prior candidate. Never overwrite research files.
+    (root / 'paper-dna').rename(folder / 'candidate')
+    for key in ('before','after','preview','draft','inputs','revision','review_meaning',
+                'candidate','changed','source_key','preview_key','review_hash','plan_hash'):
+        cfg.pop(key,None)
+    cfg['stage'] = 'DRAFT'
+    print('Preserved previous work in',folder)
+
 
 
 def unchanged(root, wd, cfg):
     require(inventory(wd / 'reference') == cfg['reference'], 'Template reference changed')
+    if cfg.get('quality') and 'draft' in cfg:
+        figure_gate.verify(root,wd)
+    if 'review_hash' in cfg:
+        require(digest(root / quality.PLAN) == cfg['plan_hash'], 'Layout plan changed')
+        require(digest(root / quality.REVIEW) == cfg['review_hash'], 'Review record changed')
     if 'draft' in cfg:
         require(inventory(root / 'paper') == cfg['draft'], 'Frozen draft changed')
         require(snapshot(root) == cfg['inputs'], 'Evidence changed. Revalidate from the draft.')
@@ -165,7 +231,21 @@ def advance(root, wd, cfg):
     if cfg['stage'] == 'DRAFT':
         require(not edit.exists(), 'Refusing to overwrite an existing candidate')
         cfg.update(team=team_status(src / cfg['main']), draft=inventory(src), inputs=snapshot(root))
-        cfg['before'] = build(root, wd, cfg, src, 'initial')
+        if cfg.get('quality'):
+            require('preview' in cfg and cfg['source_key'] == draft_key(root,cfg),
+                    'Run preview on the current draft, results and layout before freezing')
+            figure_gate.verify(root,wd)
+            before = cfg['preview']
+            layout = before['layout']
+            require(not layout['errors'], str(layout['errors']))
+            pdf = wd / before['dir'] / 'paper.pdf'
+            require(digest(pdf) == before['pdf'], 'Preview PDF changed')
+            text = subprocess.check_output(['pdftotext','-layout',pdf,'-'],timeout=90).decode()
+            cfg['review_hash'] = quality.validate(root,cfg['preview_key'],layout,text,cfg['tasks'])
+            cfg['plan_hash'] = digest(root / quality.PLAN)
+            cfg['before'] = before
+        else:
+            cfg['before'] = build(root, wd, cfg, src, 'initial')
         unchanged(root, wd, cfg)
         for stale in (cfg['main'][:-4] + ext for ext in ('.pdf', '.log', '.aux', '.xdv', '.fls', '.toc', '.fdb_latexmk')):
             require(not (src / stale).exists(), 'Use a clean source copy. Move build artifact out of paper/: ' + stale)
@@ -178,7 +258,8 @@ def advance(root, wd, cfg):
         unchanged(root, wd, cfg)
         require(candidate == inventory(edit), 'Candidate changed during verification')
         cfg.update(stage='REVIEW', candidate=candidate, changed=changed, review_meaning=review)
-        cfg['revision'] = fingerprint([cfg['draft'], cfg['inputs'], candidate, cfg['after']])
+        cfg['revision'] = fingerprint([cfg['draft'], cfg['inputs'], candidate, cfg['after'],
+                                       cfg.get('plan_hash'),cfg.get('review_hash')])
     elif cfg['stage'] == 'REVIEW':
         if inventory(edit) != cfg['candidate']:
             cfg['stage'] = 'DNA'
@@ -191,6 +272,21 @@ def advance(root, wd, cfg):
                 'Only a PASS report bound to this revision can finish')
         for key in ('Tasks', 'Evidence', 'Changes', 'Layout', 'Rules'):
             require(re.search(r'^' + key + r':[ \t]*\S.+$', text, re.M), 'Review missing: ' + key)
+        if cfg.get('quality'):
+            review = json.loads((root / quality.REVIEW).read_text())
+            lo,hi = cfg['after']['layout']['body']
+            final = wd / cfg['after']['dir'] / 'paper.pdf'
+            pages = subprocess.check_output(['pdftotext','-layout',final,'-'],timeout=90).decode().split('\f')
+            for x in review['tasks']:
+                lines = re.findall(r'^Q' + str(x['id']) + r': (.+)$',text,re.M)
+                require(len(lines)==1, 'Expected exactly one final evidence line per task')
+                fields = lines[0].split(' | ',3)
+                require(len(fields)==4 and fields[0].isdigit() and lo<=int(fields[0])<=hi
+                        and fields[1]==x['evidence'] and quality.meaningful(fields[2])
+                        and quality.norm(fields[2]) in quality.norm(pages[int(fields[0])-1])
+                        and quality.meaningful(fields[3]), 'Invalid final evidence for Q' + str(x['id']))
+            require(set(cfg['after']['layout']['figures']) == set(cfg['before']['layout']['figures']),
+                    'Figure inventory changed')
         cfg.update(stage='DONE', report=digest(report))
     else:
         verify_revision(root, wd, cfg)
@@ -214,9 +310,15 @@ def show(root, wd, cfg):
            'DNA': 'Read ' + str(DNA / 'STAGE.md') + ' and edit only paper-dna/.',
            'REVIEW': 'Inspect changes.diff, comparison.json, rendered pages and evidence. Write ' + REPORT,
            'DONE': 'Deliver paper-dna/ with the verified PDF. No submission was made.'}[stage])
-    for name in ('before', 'after'):
+    for name in (('preview',) if stage == 'DRAFT' else ('before', 'after')):
         if name in cfg:
             print(name, wd / cfg[name]['dir'] / 'paper.pdf', cfg[name]['pages'], 'pages')
+            layout = cfg[name].get('layout')
+            if layout:
+                print('Body',layout['body'],layout['body_pages'],'counted',layout['counted'],
+                      'memo',layout['memo_pages'],'figures',len(layout['figures']))
+                for error in layout['errors']:
+                    print('REVISE:',error)
     if 'revision' in cfg:
         print('Revision:', cfg['revision'])
 
@@ -230,6 +332,10 @@ def main():
     first.add_argument('--engine', choices=BUILDS, required=True)
     first.add_argument('--main')
     first.add_argument('--tasks', type=int, required=True)
+    figures = sub.add_parser('figures')
+    figures.add_argument('--script', required=True)
+    sub.add_parser('preview')
+    sub.add_parser('rework')
     sub.add_parser('advance')
     sub.add_parser('status')
     args = ap.parse_args()
@@ -237,14 +343,22 @@ def main():
     wd = root / '.mcm'
     state = wd / 'state.json'
     validate_bundle()
-    require(not any((root / x).is_symlink() for x in ('.mcm', 'paper', 'paper-dna', 'reports', REPORT)),
+    require(not any((root / x).is_symlink() for x in ('.mcm', 'paper', 'paper-dna', 'reports', REPORT, quality.PLAN, quality.REVIEW, figure_gate.PLAN, 'figures', wd/'figures.json')),
             'Use real project paths')
     if args.action == 'init':
         root.mkdir(parents=True, exist_ok=True)
         cfg = init(root, wd, args)
     else:
         cfg = json.loads(state.read_text())
-        if args.action == 'advance':
+        if args.action == 'figures':
+            require(cfg['stage']=='DRAFT','Use rework before replacing figures')
+            save(wd/'figures.json',figure_gate.render(root,wd,args.script))
+            print('figures4papers / scientific-figure-making: rendered and checked')
+        elif args.action == 'preview':
+            preview(root,wd,cfg)
+        elif args.action == 'rework':
+            rework(root,wd,cfg)
+        elif args.action == 'advance':
             cfg = advance(root, wd, cfg)
         else:
             unchanged(root, wd, cfg)
@@ -258,5 +372,5 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (ValueError, OSError, subprocess.SubprocessError, KeyError) as err:
+    except (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError, AttributeError, ImportError) as err:
         sys.exit('BLOCK: ' + str(err))

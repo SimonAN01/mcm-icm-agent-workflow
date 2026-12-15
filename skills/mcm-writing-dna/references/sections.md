@@ -26,6 +26,7 @@
 
 ## 3–5. Introduction、Restatement、Our Work
 
+- 按[引言版面](../../5writing/contest-pattern.md#锁定版面)先核实 1.1 的图前冲突和图后问题。1.2 后直接接 1.3，不预留页底空白。涉及[数据处理](../../5writing/task-pages.md#数据处理归属)时先定位对应任务。
 - 背景交代一个会改变模型选择的事实。例如同一场比赛只公布总排名，观众票数不可见。删去不参与推理的行业史。题面事实不能伪装成作者发现。
 - 重述保留每问动作、判断标准、输出和限制。estimate、rank、validate、recommend 各自对应不同交付。不要把要求证明的命题降成实验观察。
 - 路线图已经标注模型名时，正文解释箭头。例如 “The demand estimates determine how many vehicles each route needs. We use those fleet requirements to compare operating costs.” 如两问分别使用同一份原始数据，不能写成前问输出进入后问。
@@ -36,7 +37,7 @@
 
 > We hold arrivals constant within each interval because the counts are recorded hourly. This approximation smooths short queues that form just after a train arrives.
 
-符号表给名称、量纲与索引范围。公式旁优先解释符号扮演的角色。2600475 第 7 页在目标式后说明分期成本、时间和权重之间的关系。避免把全表搬到公式下面。
+2.2 保留[分组三列符号表](../../math-modeling-three-line-tables/STAGE.md#符号表固定三列)，不合并不同单位、不改变下标和量纲。公式旁优先解释符号扮演的角色。2600475 第 7 页在目标式后说明分期成本、时间和权重之间的关系。避免把全表搬到公式下面。
 
 ## 8. Data
 
@@ -64,13 +65,13 @@
 
 第二句需要原始结果真的比较过三条路线。误差小不自动代表决策稳定，预测检验也不能替代机制验证。
 
-## 14–15. Strengths and Weaknesses、Conclusion
+## 14–15. Model Evaluation 与结论安排
 
-优点落到能完成什么比较或能排除哪种误解。局限沿“省略的因素 → 受影响的估计或使用条件”写。2228168 第 23 页把运输距离近似与现实运输差异关联起来。2507587 第 24 页讨论几何近似的影响。保留能改变判断的限定，删掉纯粹自我辩护。
+Model Evaluation 下用无编号的 Strengths、Limitations。每项用行内粗体短语领起一个自然段，只要求优点条数大于局限条数，不固定数量或比例。先核对不同证据，不通过拆分、虚构优势或省略重要限制凑比例。优点落到能完成什么比较或能排除哪种误解。局限沿“省略的因素 → 受影响的估计或使用条件”写。2228168 第 23 页把运输距离近似与现实运输差异关联起来。2507587 第 24 页讨论几何近似的影响。保留能改变判断的限定，删掉纯粹自我辩护。
 
 > Distances are measured between district centers. The estimates may therefore understate travel times in districts with few road crossings.
 
-结论按用户要做的决定串起各问。若方案随条件变化，交代切换条件。研究未得到阈值时不要杜撰。没有新证据时不添加新解释或新数字。
+默认不另设全文 Conclusion。把关键判断放在相应任务末段、摘要与必要的文书中。若题面需要单列结论，按用户要做的决定串起各问。若方案随条件变化，交代切换条件。研究未得到阈值时不要杜撰。没有新证据时不添加新解释或新数字。
 
 ## 16. Memo、Letter、Brief、Flyer
 

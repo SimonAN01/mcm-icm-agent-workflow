@@ -89,7 +89,7 @@ class Workflow(unittest.TestCase):
 
     def test_placeholder(self):
         self.draft.write_text(BODY.replace('Schedule A', 'TODO'))
-        self.assertIn('static.log', self.call('advance', ok=False))
+        self.assertIn('static.log', self.call('preview', ok=False))
 
     def test_dna_guard(self):
         self.candidate.parent.mkdir()
@@ -104,29 +104,68 @@ class Workflow(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv('MCM_BUILD') == '1', 'requires TeX Live and Poppler')
     def test_full_chain(self):
-        self.call('advance')
-        self.assertEqual(self.state()['stage'], 'DNA')
-        self.candidate.write_text(EDIT.replace('7 buses','9 buses'))
-        self.call('advance', ok=False)
-        self.candidate.write_text(EDIT)
-        self.call('advance')
-        cfg = self.state()
-        self.assertEqual(cfg['stage'], 'REVIEW')
-        self.assertEqual(cfg['before']['pages'],1)
-        self.assertEqual(cfg['after']['pages'],1)
-        self.assertEqual(self.draft.read_text(), BODY)
+        header = r"""Team \Team{}
+Summary Sheet
+\clearpage
+Contents
+\clearpage
+"""
+        end = r"""
+\clearpage
+References
+\end{document}"""
+        def extend(text):
+            return text.replace(r'Team \Team',header).replace(r'\end{document}',end)
+        self.draft.write_text(extend(BODY))
+        plan = self.root / 'layout.json'
+        cfg = json.loads(plan.read_text())
+        cfg.update(sections=['Comparing schedules'], body_pages=[1,1], memo='',ai='',
+                   rules='Controlled synthetic solution',variation='One page for fixture')
+        plan.write_text(json.dumps(cfg))
         self.call('advance',ok=False)
-        report = self.root / 'reports/VERIFY_REPORT.md'
-        report.parent.mkdir()
-        sample = 'Verdict: PASS\nRevision: {}\nTasks: fixture\nEvidence: 7,8\nChanges: two bullets\nLayout: 1 page\nRules: synthetic only\n'
-        report.write_text(sample.format('stale'))
+        def preview():
+            self.call('preview')
+            record=json.loads((self.wd/'review-template.json').read_text())
+            record.update(decision='READY', pages='Verified the three sheet fixture')
+            record['tasks'][0].update(page=3, anchor='Comparing schedules',evidence='results/values.txt',
+                                      check='Both schedule counts verified')
+            path=self.root/'reports/PAGE_REVIEW.json'
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(json.dumps(record))
+        preview()
+        (self.root/'results/values.txt').write_text('7,8\n')
         self.call('advance',ok=False)
+        preview()
+        self.call('advance')
+        self.assertEqual(self.state()['stage'],'DNA')
+        (self.root/'results/values.txt').write_text('7,8')
+        self.call('advance',ok=False)
+        self.call('rework')
+        self.assertEqual(self.state()['stage'],'DRAFT')
+        self.assertTrue(list(self.wd.glob('history-*/candidate/official.tex')))
+        preview()
+        self.call('advance')
+        self.candidate.write_text(extend(EDIT.replace('7 buses','9 buses')))
+        self.call('advance',ok=False)
+        self.candidate.write_text(extend(EDIT))
+        self.call('advance')
+        cfg=self.state()
+        self.assertEqual(cfg['stage'],'REVIEW')
+        self.assertEqual(cfg['before']['pages'],4)
+        self.assertEqual(self.draft.read_text(),extend(BODY))
+        self.call('advance',ok=False)
+        report=self.root/'reports/VERIFY_REPORT.md'
+        sample='Verdict: PASS\nRevision: {}\nTasks: fixture\nEvidence: results/values.txt\nChanges: two bullets\nLayout: 1 page\nRules: synthetic only\nQ1: 3 | results/values.txt | Comparing schedules | Checked 7 and 8\n'
+        for fake in (sample.format('stale'),sample.format(cfg['revision']).replace('Q1: 3','Q1: 999'),
+                     sample.format(cfg['revision']).replace('| results/values','| results/no')):
+            report.write_text(fake)
+            self.call('advance',ok=False)
         report.write_text(sample.format(cfg['revision']))
         self.call('advance')
-        self.assertEqual(self.state()['stage'], 'DONE')
+        self.assertEqual(self.state()['stage'],'DONE')
         self.call('status')
-        (self.root / 'results/values.txt').write_text('8,8')
-        self.assertIn('Evidence changed', self.call('status',ok=False))
+        (self.root/'results/values.txt').write_text('8,8')
+        self.assertIn('Evidence changed',self.call('status',ok=False))
 
 
 if __name__ == '__main__':
