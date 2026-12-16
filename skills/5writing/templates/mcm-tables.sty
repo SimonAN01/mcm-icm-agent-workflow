@@ -1,0 +1,10 @@
+% Copy beside the editable article template before init.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mcm-tables}[2026/12/16 MCM table headers]
+\RequirePackage{colortbl}
+\RequirePackage{tabularx}
+
+% Let colortbl use the actual column widths and normal tabular padding.
+\newcommand{\MCMTableHeader}{\rowcolor[gray]{0.925}}
+\newcommand{\MCMHeading}[1]{\rule[-.44em]{0pt}{1.65em}\textbf{#1}}
+\endinput

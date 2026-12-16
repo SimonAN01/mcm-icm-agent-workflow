@@ -89,6 +89,12 @@
 \renewcommand{\contentsname}{\makebox[\linewidth][c]{\fontfamily{cmss}\fontseries{bx}\selectfont Contents}}
 ~~~
 
+### 三线表整行灰底
+
+新建可派生的 article 项目，在 init 前把内置 [mcm-tables.sty](templates/mcm-tables.sty) 复制到 template-toc/main.tex 同目录，在已有颜色包之后、正文开始前加入一次 \usepackage{mcm-tables}。该文件由 init 随模板复制并保护，不引用仓库绝对路径。它加载 colortbl 和 tabularx，仅对显式使用表头命令的行加灰，不给摘要页的排版表格着色。按[三线表示例](../math-modeling-three-line-tables/STAGE.md#7-三线表的排版规范)试编最长符号与单位，检查列宽和底色。
+
+固定模板、已冻结项目保留原件。已有等效整行着色时沿用原命令。依赖缺失或不兼容时按上面的三线表规范回退，记录限制，不强装包或改动冻结基准。
+
 ### 首行缩进
 
 本项目英文 article 派生稿在 init 前于正文字体包之后、正文之前设置一次。已具备等效设置时不重复加载。禁止回写官方原件或改冻结基准。

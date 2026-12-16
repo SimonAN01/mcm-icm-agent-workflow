@@ -25,7 +25,7 @@ python3 -B "$FLOW/scripts/workflow.py" "$P" status
 
 已有 .mcm/state.json 才运行 status，按返回状态续做，禁止重复 init。DRAFT 从 todo.md 最后一个有证据的小问接续。缺 quality 的旧项目沿用旧检查，DONE 也可能直接返回，需要现行检查时另取干净副本重验。
 
-首次开题按[开题说明](skills/1start-mathmodel/STAGE.md)核实材料和模板。TEMPLATE 是独立模板目录的原始 .tex 文件绝对路径。本项目在 init 前按[连续页码、两级目录](skills/5writing/contest-pattern.md#连续页码)及[每段首行缩进 2em](skills/5writing/contest-pattern.md#首行缩进)准备独立 template-toc/main.tex，TEMPLATE 指向该副本，固定模板沿用原件。禁止从论文倒造。仅明确指定 V3.1 时用 skills/5writing/templates/en/mcm-latex/main.tex。ENGINE 沿用 pdflatex、xelatex 或 lualatex。N 只数顶层分析任务。已有干净稿放 paper/，入口名不同时加 --main 文件名。缺队号用小写 xxx，保留已核实的真实号码。
+首次开题按[开题说明](skills/1start-mathmodel/STAGE.md)核实材料和模板。TEMPLATE 是独立模板目录的原始 .tex 文件绝对路径。本项目在 init 前按[连续页码、两级目录](skills/5writing/contest-pattern.md#连续页码)、[每段首行缩进 2em](skills/5writing/contest-pattern.md#首行缩进)及[三线表整行灰底](skills/5writing/contest-pattern.md#三线表整行灰底)准备独立 template-toc/main.tex，TEMPLATE 指向该副本，固定模板沿用原件。禁止从论文倒造。仅明确指定 V3.1 时用 skills/5writing/templates/en/mcm-latex/main.tex。ENGINE 沿用 pdflatex、xelatex 或 lualatex。N 只数顶层分析任务。已有干净稿放 paper/，入口名不同时加 --main 文件名。缺队号用小写 xxx，保留已核实的真实号码。
 
 ~~~bash
 python3 -B "$FLOW/scripts/workflow.py" "$P" init --template "$TEMPLATE" --tasks "$N" --engine "$ENGINE"

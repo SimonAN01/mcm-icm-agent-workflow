@@ -2,7 +2,7 @@
 
 读原题、附件和指定模板，按[当届核对单](../_references/comap.md)核对年份、独立参赛、规则、可用工具及截止时刻。从首次使用 AI 起记录。沿用已有决定，保留原件。
 
-- 本项目使用 MCM article 模板时，先按[连续页码](../5writing/contest-pattern.md#连续页码)准备带两级目录的独立 template-toc/main.tex，作为 init 的 --template 基准。保留 template/main.tex 原件。已有页眉副本时从该副本派生，只有页眉、目录和[段首 2em](../5writing/contest-pattern.md#首行缩进)均已满足时才直接复用。
+- 本项目使用 MCM article 模板时，先按[连续页码](../5writing/contest-pattern.md#连续页码)准备带两级目录的独立 template-toc/main.tex，作为 init 的 --template 基准。保留 template/main.tex 原件。已有页眉副本时从该副本派生，核对页眉、目录、[段首 2em](../5writing/contest-pattern.md#首行缩进)和[三线表整行灰底](../5writing/contest-pattern.md#三线表整行灰底)后再冻结。
 - plan.md 记赛年题号、模板来源、入口和引擎、固定章序、页眉与匿名、计页起止、来源及待核项。对照题面动词逐项定位，确定顶层任务数后 init。小问、指定案例、文书和附件在[建模报告](../2analysis-modeling/STAGE.md)逐项登记一次。
 - 按[固定章法](../5writing/contest-pattern.md)先分配实际可用页数，再填 layout.json。init 产生旧章名，开写前按[固定目录](../5writing/contest-pattern.md#固定目录)逐项替换 sections 并记 variation。把两级目录清单留在 plan.md，后续只展开 Task 区。先写出每问的章节标题、要回答的判断及证据位置，暂缺的数值留在 todo.md。已有稿件按实际进度补缺。
 - todo.md 只记下一步、依赖、负责人角色、截止和阻碍。先用本机原引擎在隔离目录试编最小副本，核实字体、宏包与图版依赖。按工作截止倒排，预留完整编译、逐页复核、队员确认和返工时间。记录工作截止与提交截止、时区、首轮求解和重编耗时。最晚停止探索时间取工作截止减去剩余必答、重验、重编、读页、队员确认和修复所需时间，按实际耗时更新。上传窗口不作改稿时间。必答项及其数据依赖优先，再做支撑结论的检验，最后做可选探索。超预算先停探索，保留已验证主解。
