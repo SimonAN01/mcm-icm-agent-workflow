@@ -35,6 +35,8 @@ python3 -B "$FLOW/scripts/workflow.py" "$P" init --template "$TEMPLATE" --tasks 
 
 新稿先按[版面清单](skills/5writing/contest-pattern.md#锁定版面)填写 plan.md，按题型和证据[预估图量](skills/3coding-visual/visual-reference.md#图量与配色)，不按问分配固定张数。恢复时先读已有清单，缺什么补什么。每问通过下方建模和求解复验再写，首问试排。初稿形成后按[整稿循环打磨](skills/6verity/STAGE.md#整稿循环打磨)复查到可冻结，润色后按新版本再审。在写 1.1 前先按[背景图选图](skills/5writing/task-pages.md#背景图)检索能认出研究对象的原图，1.3 再画建模路线。只在 Task 区随题改结构。按[约束判定](skills/5writing/contest-pattern.md#约束判定)区分必做、条件触发和建议，不把文档约定当成脚本已验。不得把命令成功当作实页验收。
 
+**逐问交接。** 按[题面动词选择论证方式](skills/2analysis-modeling/STAGE.md#从问题到模型)。在原有建模行说明为什么需要这条关系，求解行标明哪项证据改变判断，写作时按[本问的推理顺序](skills/5writing/STAGE.md#按本问的推理顺序写)解释它。混合题逐问切换，不新增流程状态。
+
 | 顺序 | 工作 | 可以继续的条件 |
 |---|---|---|
 | 定篇幅 | 按[固定章法](skills/5writing/contest-pattern.md)在 init 后替换 layout.json 旧章名，按[计页预算](skills/5writing/contest-pattern.md#开题先算可用版面)核对 limit、body_pages、memo 和 memo_pages，锁定非 Task 目录并执行[篇幅与验收表](skills/5writing/contest-pattern.md#非任务章节的篇幅与验收)，按题面确定 N 个 Task，固定模板保留章序，按[建模](skills/2analysis-modeling/STAGE.md)展开全部小问和文书 | 每项有题面位置、验收标准、章节与页幅。按各问承担的建模工作[预估公式](skills/5writing/task-pages.md#公式预算与计数) |

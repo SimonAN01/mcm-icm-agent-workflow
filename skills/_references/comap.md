@@ -13,6 +13,10 @@
 | [2027 MCM/ICM Instructions](https://www.contest.comap.com/undergraduate/contests/mcm/instructions.php) 滚动页，2027 赛程、规则和提交段 | 2027-01-28 17:00 EST 开赛，02-01 20:00 EST 停止修改，21:00 EST 前提交。北京时间分别为 01-29 06:00、02-02 09:00、10:00。赛中不得向队外人员求助或发布、分享题面、过程及作品。外部来源须引注并列入参考文献。单份英文 PDF，字体至少 12 pt，摘要在首，解答各页顶部有队号及页码。除队号不得含身份信息。目录受鼓励，若有计页。摘要、解答、文献、注释、附录、代码及题面专属内容合计最多 25 页。AI 报告另计。文件以队号命名且小于 25 MB，不另交程序和数据 | 当届具体题目、文书、表单和最终模板待赛时复核。[LaTeX 摘要模板](https://www.contest.comap.com/undergraduate/contests/mcm/flyer/MCM-ICM_Summary.tex) 本次所见注释 2027、印刷年 2026，待确认，不能改原件或认定适用 |
 | [Use of AI Tools in COMAP Contests](https://www.contest.comap.com/undergraduate/contests/mcm/flyer/Contest_AI_Policy.pdf) v102025，第 1–2 页 | 涵盖研究、建模、代码、翻译和写作。使用时说明工具、模型、用途，正文行内引用，计页内参考文献列全，文末另附不限页的 Report on Use of AI Tools。核实准确性、有效性、适用性、引用及抄袭风险 | 2027 页面标题写 Report on Use of AI。精确标题待当届核实，layout.json 的 ai 采用核定且与 PDF 一致的标题，不重复附两份，也不清空逃避检查 |
 
+### 2027 题型定位
+
+2026-12-16 核对 [COMAP 2027 赛事总览](https://contest.comap.com/undergraduate/contests/index.html) 和 [2027 规则页](https://www.contest.comap.com/undergraduate/contests/mcm/instructions.html)（滚动页，2027 赛程版）。MCM 的 A、B、C 分别侧重连续、离散、数据洞察，ICM 的 D、E、F 分别侧重运筹及网络、可持续性、政策。队伍只选一道。类别可用于找例子，实际模型、任务数、数据条件、文书种类和长度待开赛核对原题。不得预填四问或指定必须写 Memo。
+
 ### 外部图像复核
 
 2026-12-16 复查 [2027 Instructions](https://www.contest.comap.com/undergraduate/contests/mcm/instructions.php) 滚动页 Contest Rules 第 7 条及提交诚信声明。可查网站等资料。借用的照片、图形、图表、表格或绘图须在出现位置逐件给出具体引用，并在文末列出来源。另核原始发布者规定的使用条件。比赛时以当届文本为准。
