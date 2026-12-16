@@ -26,7 +26,7 @@
 
 ## 3–5. Introduction、Restatement、Our Work
 
-- 按[引言版面](../../5writing/contest-pattern.md#锁定版面)先核实 1.1 的图前冲突和图后问题。1.2 后直接接 1.3，不预留页底空白。涉及[数据处理](../../5writing/task-pages.md#数据处理归属)时先定位对应任务。
+- 按[引言版面](../../5writing/contest-pattern.md#锁定版面)核实 1.1 首段点明对象、次段引出问题。若有[背景图](../../5writing/task-pages.md#背景图)，引图只说图中能看到的内容，保留来源和版本。1.2 后直接接 1.3，不预留页底空白。涉及[数据处理](../../5writing/task-pages.md#数据处理归属)时先定位对应任务。
 - 背景交代一个会改变模型选择的事实。例如同一场比赛只公布总排名，观众票数不可见。删去不参与推理的行业史。题面事实不能伪装成作者发现。
 - 重述保留每问动作、判断标准、输出和限制。estimate、rank、validate、recommend 各自对应不同交付。不要把要求证明的命题降成实验观察。
 - 路线图已经标注模型名时，正文解释箭头。例如 “The demand estimates determine how many vehicles each route needs. We use those fleet requirements to compare operating costs.” 如两问分别使用同一份原始数据，不能写成前问输出进入后问。

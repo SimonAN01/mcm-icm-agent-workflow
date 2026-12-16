@@ -33,7 +33,7 @@ python3 -B "$FLOW/scripts/workflow.py" "$P" init --template "$TEMPLATE" --tasks 
 
 ## DRAFT 内按问题推进
 
-新稿先按[版面清单](skills/5writing/contest-pattern.md#锁定版面)填写 plan.md。恢复时先读已有清单，缺什么补什么。每问验证后再写，首问试排，整稿与润色稿各按清单核对一次。只在 Task 区随题改结构。按[约束判定](skills/5writing/contest-pattern.md#约束判定)区分必做、条件触发和建议，不把文档约定当成脚本已验。不得把命令成功当作实页验收。
+新稿先按[版面清单](skills/5writing/contest-pattern.md#锁定版面)填写 plan.md。恢复时先读已有清单，缺什么补什么。每问验证后再写，首问试排，整稿与润色稿各按清单核对一次。在写 1.1 前先按[背景图选图](skills/5writing/task-pages.md#背景图)检索能认出研究对象的原图，1.3 再画建模路线。只在 Task 区随题改结构。按[约束判定](skills/5writing/contest-pattern.md#约束判定)区分必做、条件触发和建议，不把文档约定当成脚本已验。不得把命令成功当作实页验收。
 
 | 顺序 | 工作 | 可以继续的条件 |
 |---|---|---|
