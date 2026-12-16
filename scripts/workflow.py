@@ -183,12 +183,84 @@ def preview(root, wd, cfg):
 
 
 def draft_key(root, cfg):
-    return fingerprint([inventory(root / 'paper'), snapshot(root), digest(root / quality.PLAN),
-                        cfg['reference'],cfg['tasks']])
+    key = [inventory(root / 'paper'), snapshot(root), digest(root / quality.PLAN),
+           cfg['reference'], cfg['tasks']]
+    if 'parent' in cfg:
+        key.append(cfg['parent'])
+    return fingerprint(key)
+
+
+def revision_id(cfg):
+    return fingerprint([cfg['draft'], cfg['inputs'], cfg['candidate'], cfg['after'],
+                        cfg.get('plan_hash'), cfg.get('review_hash')])
+
+
+def revise(root, wd, cfg, target, reason):
+    """Start an independent draft from a verified final, without touching the archive."""
+    require(cfg.get('quality') and cfg['stage'] == 'DONE',
+            'revise requires a verified DONE with current quality checks')
+    unchanged(root, wd, cfg)
+    verify_revision(root, wd, cfg)
+    require(cfg['revision'] == revision_id(cfg), 'Inconsistent parent revision')
+    report = (root / REPORT).read_text().splitlines()
+    require(report[:2] == ['Verdict: PASS', 'Revision: ' + cfg['revision']],
+            'Parent report must match the verified revision')
+
+    if target is None:
+        stem = re.sub(r'-r\d+$', '', root.name) if 'parent' in cfg else root.name
+        i = 2
+        target = root.with_name(f'{stem}-r{i}')
+        while target.exists() or target.is_symlink():
+            i += 1
+            target = root.with_name(f'{stem}-r{i}')
+    require(not target.is_symlink(), 'Refusing linked destination')
+    target = target.resolve()
+    require(target.parent == root.parent and not target.exists(),
+            'Choose a new sibling directory. Existing projects are never overwritten.')
+
+    # Only carry working materials and verified resources into the new draft.
+    keep = [*INPUTS, figure_gate.PLAN, quality.PLAN, 'problem', 'template', 'template-toc',
+            'TASK.md', 'plan.md', '.mcm/reference', '.mcm/figures.json']
+    child = {k: cfg[k] for k in ('quality', 'bundled', 'team', 'main', 'ref', 'engine',
+                                 'tasks', 'template_sha256', 'reference')}
+    child['stage'] = 'DRAFT'
+    child['parent'] = dict(revision=cfg['revision'], pdf=cfg['after']['pdf'],
+                           report=cfg['report'], source=fingerprint(cfg['candidate']),
+                           inputs=fingerprint(cfg['inputs']), reason=reason)
+    with tempfile.TemporaryDirectory(prefix='.mcm-revise-', dir=root.parent) as tmp:
+        new = Path(tmp) / 'project'
+        new_wd = new / '.mcm'
+        new_wd.mkdir(parents=True)
+        (new / 'reports').mkdir()
+        for name in [*keep, 'paper-dna']:
+            src = root / name
+            dst = new / ('paper' if name == 'paper-dna' else name)
+            require(not src.is_symlink(), 'Linked revision input: ' + name)
+            if src.is_dir():
+                inventory(src)  # Reject nested links before copying.
+                shutil.copytree(src, dst, symlinks=True, ignore=shutil.ignore_patterns('.git'))
+            elif src.is_file():
+                shutil.copy2(src, dst)
+        require(inventory(new / 'paper') == cfg['candidate'] and snapshot(new) == cfg['inputs']
+                and digest(new / quality.PLAN) == cfg['plan_hash'], 'Revision copy mismatch')
+        unchanged(new, new_wd, child)
+        figure_gate.verify(new, new_wd)
+        check_template(new_wd / 'reference' / child['ref'], new / 'paper' / child['main'])
+        (new / 'todo.md').write_text(
+            '# Revision\n\nParent revision `' + cfg['revision'] + '`\n\n'
+            + (reason or 'Record the requested change before editing.') +
+            '\n\n- [ ] Compare changes against the previous final and check affected evidence.\n'
+            '- [ ] Run preview and complete a fresh page review.\n'
+            '- [ ] Verify the final PDF and bind the report to the new revision.\n')
+        save(new_wd / 'state.json', child)
+        require(not target.exists() and not target.is_symlink(), 'Destination now exists')
+        new.rename(target)
+    show(target, target / '.mcm', child)
+    print('New project:', target)
 
 
 def rework(root, wd, cfg):
-    require(cfg.get('quality') and cfg['stage'] in ('DNA','REVIEW'), 'Rework before DONE only')
+    require(cfg.get('quality') and cfg['stage'] in ('DNA','REVIEW'), 'Use rework in DNA or REVIEW. Use revise after DONE.')
     require(inventory(wd / 'reference') == cfg['reference'], 'Template reference changed')
     require(digest(wd / cfg['before']['dir'] / 'paper.pdf') == cfg['before']['pdf'],
             'Preflight PDF changed')
@@ -258,8 +330,7 @@ def advance(root, wd, cfg):
         unchanged(root, wd, cfg)
         require(candidate == inventory(edit), 'Candidate changed during verification')
         cfg.update(stage='REVIEW', candidate=candidate, changed=changed, review_meaning=review)
-        cfg['revision'] = fingerprint([cfg['draft'], cfg['inputs'], candidate, cfg['after'],
-                                       cfg.get('plan_hash'),cfg.get('review_hash')])
+        cfg['revision'] = revision_id(cfg)
     elif cfg['stage'] == 'REVIEW':
         if inventory(edit) != cfg['candidate']:
             cfg['stage'] = 'DNA'
@@ -303,6 +374,8 @@ def verify_revision(root, wd, cfg):
 def show(root, wd, cfg):
     stage = cfg['stage']
     print(stage)
+    if 'parent' in cfg:
+        print('Parent revision:', cfg['parent']['revision'], cfg['parent']['reason'])
     print("Team:", cfg["team"])
     if cfg["team"] == "placeholder-xxx":
         print("NOT FOR SUBMISSION: replace xxx with the verified control number and recheck.")
@@ -336,6 +409,9 @@ def main():
     figures.add_argument('--script', required=True)
     sub.add_parser('preview')
     sub.add_parser('rework')
+    revision = sub.add_parser('revise', help='Create a new draft from a verified DONE')
+    revision.add_argument('--to', type=Path, help='Unused sibling path (default: next -rN)')
+    revision.add_argument('--reason', default='', help='Describe the requested revision')
     sub.add_parser('advance')
     sub.add_parser('status')
     args = ap.parse_args()
@@ -350,6 +426,8 @@ def main():
         cfg = init(root, wd, args)
     else:
         cfg = json.loads(state.read_text())
+        if args.action == 'revise':
+            return revise(root, wd, cfg, args.to, args.reason)
         if args.action == 'figures':
             require(cfg['stage']=='DRAFT','Use rework before replacing figures')
             save(wd/'figures.json',figure_gate.render(root,wd,args.script))

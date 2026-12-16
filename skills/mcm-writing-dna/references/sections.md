@@ -37,7 +37,7 @@
 
 > We hold arrivals constant within each interval because the counts are recorded hourly. This approximation smooths short queues that form just after a train arrives.
 
-2.2 保留[分组三列符号表](../../math-modeling-three-line-tables/STAGE.md#符号表固定三列)，不合并不同单位、不改变下标和量纲。公式旁优先解释符号扮演的角色。2600475 第 7 页在目标式后说明分期成本、时间和权重之间的关系。避免把全表搬到公式下面。
+2.2 默认列名下直接排符号，润色时不增加组名。保留[三列符号表](../../math-modeling-three-line-tables/STAGE.md#符号表固定三列)，不合并不同单位、不改变下标和量纲。公式旁优先解释符号扮演的角色。2600475 第 7 页在目标式后说明分期成本、时间和权重之间的关系。避免把全表搬到公式下面。
 
 ## 8. Data
 

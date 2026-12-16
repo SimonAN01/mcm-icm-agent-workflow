@@ -1,7 +1,7 @@
-# 单次交接
+# 冻结交接与候选稿复审
 
 初验通过后，脚本从 paper/ 自动创建 paper-dna/。仅改副本入口中的英文内容、SummaryText 的值和 sections/ 下的正文。不要复制第二次，不动代码、数据、图、表、公式、引用、声明、附录、手写目录及任何模板设置。发现图表或实质问题应回到相应上游修复，重新冻结，不能借润色改数。
 
 核对正文的条件、对象、量纲、基线、方向、时间范围、不确定性和主张强度。正文完成后再处理摘要。正文可以自然分段、用标准 itemize / enumerate、简单加粗标签和局部不编号三级标题。大节或编号标题改动留在初稿。不要改字体或新增间距命令。
 
-完成后执行根入口规定的 advance。复核 .mcm/changes.diff 与 .mcm/comparison.json。raw 保留严格比较结果，只有去掉明确支持的局部标记后再次通过全部检查才允许继续。blocked 非空时修复并重验。review_structure 和 review_meaning 须在终审逐条核对。静态检查不识别同一数字换了对象、同义词引起的结论升级等语义变化。
+完成本轮编辑后按根入口执行 advance。已进入 REVIEW 时，只有候选稿发生变化才用 advance 重建并取得新 Revision。每次重建都要复核新实页，不得复用旧 PASS。复核 .mcm/changes.diff 与 .mcm/comparison.json。raw 保留严格比较结果，只有去掉明确支持的局部标记后再次通过全部检查才允许继续。blocked 非空时修复并重验。review_structure 和 review_meaning 须在终审逐条核对。静态检查不识别同一数字换了对象、同义词引起的结论升级等语义变化。

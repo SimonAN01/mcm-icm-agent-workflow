@@ -4,7 +4,7 @@
 
 ## 一张图读懂流程
 
-四个状态负责记录进度。六个模块分别处理开题、建模、求解、图表、写作和复验。按问循环，先保住每问可复核的答案，再决定是否做额外探索。
+四个状态负责记录进度。六个模块分别处理开题、建模、求解、图表、写作和复验。每问先做[建模试算](skills/2analysis-modeling/STAGE.md#建模试算与复核)，通过[主解和反例复验](skills/3coding-visual/STAGE.md#求解复验与放行)才写入论文。初稿完成后[循环打磨整稿](skills/6verity/STAGE.md#整稿循环打磨)，每轮核证据、读实页、修问题，改后重验。循环由智能体按技能执行，脚本检查状态和版本，不自动评判模型质量。
 
 ![美赛工作流状态、逐问循环与返工路径](docs/workflow.png)
 
@@ -45,7 +45,7 @@ LaTeX 编译和最终复验的高质量美赛论文。
 5. 严格执行非 Task 章节的固定排版与篇幅约束。
 6. Task 内部根据题意灵活选择标题、段落、列表、图表和公式。
 7. 完整执行 MCM Writing DNA，保护研究结果与官方模板。
-8. 编译并逐页检查 PDF，发现问题后主动返工和重新验证。
+8. 逐问试算并独立复验，反例推翻结论就回查模型并重算。整稿编译后按题核证、逐页通读，每次修改后重编复验，直到必改项全部解决。
 9. 除必要的材料缺失、授权限制和必须由队员作出的决定外，自主推进所有可以完成的工作。
 10. 不得因为已经生成 PDF、首次编译成功、完成某一问、工具运行成功或达到某个运行时长就提前结束。
 
@@ -65,7 +65,7 @@ LaTeX 编译和最终复验的高质量美赛论文。
 禁止擅自发布、提交论文或覆盖原始研究数据。
 ~~~
 
-Goal 维持目标，控制器负责记录进度，二者没有自动绑定。核对当前目标用 /goal，恢复暂停的目标用 /goal resume。旧 DONE 有新增要求时先从干净副本开始。不要在同一目录同时运行两套会话。
+Goal 维持目标，控制器负责记录进度，二者没有自动绑定。核对当前目标用 /goal，恢复暂停的目标用 /goal resume。旧 DONE 有新增要求时用 [revise](#终稿修订) 建立修订副本。不要在同一目录同时运行两套会话。
 
 ### 通过终端启动
 
@@ -84,6 +84,19 @@ bash run.sh /path/to/contest
 
 仓库内置 Chen Liu 的 [scientific-figure-making](skills/scientific-figure-making/STAGE.md)，固定在 [daa2833，CC BY-NC 4.0](skills/scientific-figure-making/NOTICE.md)。只需本地读取，无须全局安装。按[绘图说明](skills/3coding-visual/figure-gate.md)从 figure-plan.json 生成图版。旧项目的绘图回执不自动继承。用干净的 DRAFT 副本重绘，不要覆盖旧案例或在原项目上改回执。既有无图稿保留原流程。
 
+## 终稿修订
+
+需要改已验收的终稿时，在仓库根目录执行下式。可省略 --to，默认在原目录旁依次建立 -r2、-r3 等新目录，绝不覆盖已有路径。
+
+~~~bash
+python3 -B scripts/workflow.py "/path/to/contest" revise --to "/path/to/contest-r2" --reason "补入 AI 报告目录项"
+python3 -B scripts/workflow.py "/path/to/contest-r2" status
+~~~
+
+原项目留在 DONE。新项目从已验收的 paper-dna/ 复制出独立的 paper/，直接从 DRAFT 续做。后续启动工作流时使用新目录，重复启动旧目录仍会返回旧版 DONE。具体按[修订流程](SKILL.md#done-后继续修改)执行。
+
+命令核对旧稿、数据、代码、结果、模板、图件及版本报告。复制已登记的研究输入、三份研究报告、题面 problem/、模板 template/ 和 template-toc/、TASK.md、plan.md 及两份布局和绘图计划。仅在当前绘图回执完整匹配时复用图件，修改后照常校验。自定义路径下的附件需另查。新稿不继承旧验收状态、审页记录、交付 PDF 或 PASS。旧版缺少现行校验记录或已被改动时，先保留旧目录，改用干净副本重新初验。
+
 ## 模板和队号
 
 - 指定的官方 LaTeX 原件只读。本项目新稿按[连续页码、两级目录](skills/5writing/contest-pattern.md#连续页码)、[每段首行缩进 2em](skills/5writing/contest-pattern.md#首行缩进)及[三线表整行灰底](skills/5writing/contest-pattern.md#三线表整行灰底)先派生授权副本再 init。冻结模板后禁止改变文档类、字号、字体、页边距、行距、页眉页脚、目录机制和既有章节顺序。用原引擎构建。历史模板和范文统计不作为当届规则。
@@ -96,15 +109,17 @@ init 生成 layout.json 后按[固定章法](skills/5writing/contest-pattern.md)
 
 新项目默认按 25 页计页上限预排。摘要、目录、Memorandum 和参考文献各占一页，正文可用 21 页。用满时正文为第 3–23 页，备忘录第 24 页，参考文献第 25 页。获豁免的 AI 报告从下一页开始。23–25 页是整份计页解答的软目标。
 
+题面要求一页 Memo 且允许插图时，可试排[海报式页脚](skills/5writing/task-pages.md#备忘录主题背景)。保留可选中的正文和连续页码，背景经 figures4papers 登记，只在该页出现。
+
 init 保留已有的 layout.json。开写前按[当届计页规则](skills/_references/comap.md#已核对的版本)和[版面预算](skills/5writing/contest-pattern.md#开题先算可用版面)核对实际题面的文书要求和各部分占页。脚本按导出文本找标题与页码，规则适用性、图表含义和 AI 披露要逐项复核。
 
 ## 如何判断是否完成
 
 | 状态 | 智能体与脚本执行的工作 |
 |---|---|
-| DRAFT | 逐问完成研究和写作。检查模板、示例残留、引用、编译、页数。preview 逐页看图并填写 PAGE_REVIEW.json。advance 验证每问答案定位、结果文件和逐图记录后冻结。冻结后发现问题用 rework 退回初稿 |
+| DRAFT | 逐问完成研究和写作。检查模板、示例残留、引用、编译、页数。每次改稿后重新 preview，逐问核证、逐页通读，按最新版填写 PAGE_REVIEW.json。advance 验证每问答案定位、结果文件和逐图记录后冻结。冻结后需实质改动用 rework 退回初稿 |
 | DNA | 只在 paper-dna/ 编辑英文、长段层次与图文解释。比较保护项并重新编译、渲染 |
-| REVIEW | 逐问复算，核对限定词、列表、手写页码与每页 PDF。把真实结论与当前版本绑定 |
+| REVIEW | 逐问复算，核对限定词、列表、手写页码与每页 PDF。表达修订后重建并复审新版本，实质问题用 rework 退回 DRAFT。把真实结论与当前版本绑定 |
 | DONE | 状态核对通过，控制台 after 给出已验 PDF 路径。源码为 paper-dna/，验收报告为 reports/VERIFY_REPORT.md |
 
 续做先查 status 与 .mcm/state.json。缺 quality 的旧项目不会补跑新检查，启动器见 DONE 会直接退出。需要新标准时从干净副本重新初验。DONE 只表示流程结束，实际提交另须队员核验。

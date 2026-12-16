@@ -219,13 +219,13 @@
 
 ### 符号表固定三列
 
-2.2 Notations 依次使用 **Symbol / Description / Unit**。首列数学模式左对齐，中列左对齐并允许换行，末列居中，列名与表身对齐。优先让说明列自动换行，不预设三列百分比。跨三列的粗体英文分组行左对齐、白底，不加分隔线，不进目录。按本题需要选择索引与输入、状态与参数、输出与不确定性等分组，组名跟随对象，省去空组。按组拆长表，续表重复三列表头与必要组名。组名与首条不跨页。
+2.2 Notations 依次使用 **Symbol / Description / Unit**。首列数学模式左对齐，中列左对齐并允许换行，末列居中，列名与表身对齐。优先让说明列自动换行，不预设三列百分比。默认表头后直接列符号。按首次使用或模型依赖排序，不插跨列小标题、空行和分隔线。先移走只用一次的局部量。长表续页重复三列表头。仅在题面或用户明确要求分类时加组名，组名与首条同页。
 
 从建模报告和最终公式核对符号、上下标、定义、方向、取值域及单位。索引、集合或无量纲量在 Unit 写短横线（LaTeX 写 --），时间索引与真实时长分开。比例在 [0,1] 时无量纲，按百分数展示时标 %，百分比差用 pp。标准差沿用原单位，方差用平方单位。不同单位分行，未知单位回查，不能用横线掩盖缺失。代理变量在 Description 中说明定义，Unit 写实际量纲。仅用一次的局部变量在公式旁释义。取值依据、来源、调优过程另入参数表或正文。
 
 其他表格的方法名等长文本与列名同左对齐，短标签及数值列头和表身同用 c。外层居中只决定表的位置。禁止列名居中却让数值靠右。确需按小数点对齐时按列宽居中整个数字组。只有明确可比的重点值才加粗。
 
-新稿按[模板准备](../5writing/contest-pattern.md#三线表整行灰底)加载内置样式。符号、参数和结果表统一在首行使用 \MCMTableHeader，普通单元格用 \MCMHeading{列名}。表头和表身共用同一列定义，灰底随排版后的实际列宽延伸。禁止逐格用定宽 \colorbox、\makebox 或 \multicolumn{1} 拼表头。保留正常列间距，避免另插列间空白。短表可直接用 tabular，长描述用下方 tabularx 的 X 列吸收剩余宽度，首末列按内容取宽。若符号或单位太长，先重分组或合理换行，再检查全表宽度。
+新稿按[模板准备](../5writing/contest-pattern.md#三线表整行灰底)加载内置样式。符号、参数和结果表统一在首行使用 \MCMTableHeader，普通单元格用 \MCMHeading{列名}。表头和表身共用同一列定义，灰底随排版后的实际列宽延伸。禁止逐格用定宽 \colorbox、\makebox 或 \multicolumn{1} 拼表头。保留正常列间距，避免另插列间空白。短表可直接用 tabular，长描述用下方 tabularx 的 X 列吸收剩余宽度，首末列按内容取宽。若符号或单位太长，先拆开并列符号或合理换行，再检查全表宽度。
 
 固定模板若已有 \rowcolor，可用 \rowcolor[gray]{0.925} 和 \textbf 代替两个样式命令。无 tabularx 时用原生 tabular 的 p 列容纳长说明。无法整行着色时保留加粗白底三线表并记录限制，勿向冻结模板加包。
 
@@ -237,10 +237,8 @@
 \MCMTableHeader
 \MCMHeading{Symbol} & \MCMHeading{Description} & \MCMHeading{Unit}\\
 \hline
-\multicolumn{3}{l}{\textbf{Indices and observed inputs}}\\
 $i$ & Observation index & --\\
 $t_i$ & Elapsed time since the start of observation & s\\
-\multicolumn{3}{l}{\textbf{Estimates and uncertainty}}\\
 $\hat v_i$ & Estimated speed at time $t_i$ & m/s\\
 $\sigma_v$ & Standard deviation of speed & m/s\\
 \noalign{\hrule height .95pt}

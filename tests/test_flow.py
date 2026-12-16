@@ -179,8 +179,92 @@ References
         self.call('advance')
         self.assertEqual(self.state()['stage'],'DONE')
         self.call('status')
+        self.check_revision(sample, preview)
         (self.root/'results/values.txt').write_text('8,8')
+        self.assertIn('Evidence changed', self.call('revise', ok=False))
+        self.assertFalse((self.home / 'work-r4').exists())
         self.assertIn('Evidence changed',self.call('status',ok=False))
+
+    def test_revise_requires_done(self):
+        target = self.home / 'second'
+        self.assertIn('requires a verified DONE', self.call('revise', '--to', target, ok=False))
+        self.assertFalse(target.exists())
+
+    def check_revision(self, sample, preview):
+        original, old_wd = self.root, self.wd
+        parent = self.state()
+        target = self.home / 'work-r2'
+        (original / 'problem').mkdir()
+        (original / 'problem/question.txt').write_text('Fixture')
+        (original / 'old-final.pdf').write_bytes(b'not a manuscript')
+        linked = original / 'problem/link'
+        linked.symlink_to(original / 'paper')
+        self.call('revise', '--to', target, ok=False)
+        self.assertFalse(target.exists())
+        linked.unlink()
+        (original / 'todo.md').write_text('Obsolete completion message')
+        prior = guard.inventory(original)
+        for path in (self.candidate, original / 'reports/VERIFY_REPORT.md',
+                     old_wd / parent['after']['dir'] / 'paper.pdf'):
+            saved = path.read_bytes()
+            path.write_bytes(saved + b'changed')
+            self.call('revise', '--to', target, ok=False)
+            self.assertFalse(target.exists())
+            path.write_bytes(saved)
+        self.call('revise', '--to', original / 'child', ok=False)
+        self.call('revise', '--to', self.template.parent, ok=False)
+        self.call('revise', '--reason', 'Add disclosure appendix')
+        self.call('revise', '--to', target, ok=False)
+        self.assertEqual(guard.inventory(original), prior)
+        self.root, self.wd = target, target / '.mcm'
+        self.assertEqual(self.state()['stage'], 'DRAFT')
+        self.assertEqual(self.state()['parent']['revision'], parent['revision'])
+        self.assertNotIn('revision', self.state())
+        self.assertIn('Add disclosure appendix', (target / 'todo.md').read_text())
+        self.assertNotIn('Obsolete', (target / 'todo.md').read_text())
+        self.assertEqual(guard.inventory(target / 'paper'), parent['candidate'])
+        self.assertEqual((target / 'problem/question.txt').read_text(), 'Fixture')
+        for name in ('old-final.pdf', 'paper-dna', 'reports/VERIFY_REPORT.md',
+                     'reports/PAGE_REVIEW.json', '.mcm/review-template.json'):
+            self.assertFalse((target / name).exists())
+        self.call('advance', ok=False)
+        plan = target / 'layout.json'
+        data = json.loads(plan.read_text())
+        data['ai'] = 'A Report on Use of AI Tools'
+        plan.write_text(json.dumps(data))
+        draft = target / 'paper/official.tex'
+        manuscript = draft.read_text().replace('Contents', r'\tableofcontents')
+        draft.write_text(manuscript.replace(r'\end{document}', r'''
+            \clearpage
+            \appendix
+            \section[Report on Use of AI]{Report on Use of AI Tools}
+            Disclosure
+            \end{document}'''))
+        self.call('preview')
+        shutil.copy2(original / 'reports/PAGE_REVIEW.json', target / 'reports/PAGE_REVIEW.json')
+        self.assertIn('Stale review', self.call('advance', ok=False))
+        preview()
+        self.call('advance')
+        self.call('advance')
+        revised = self.state()
+        self.assertEqual(revised['stage'], 'REVIEW')
+        self.assertNotEqual(revised['revision'], parent['revision'])
+        self.assertEqual(revised['after']['layout']['tails']['ai'], 5)
+        pages = (self.wd / revised['after']['dir'] / 'pages.txt').read_text().split('\f')
+        self.assertRegex(pages[1], r'(?m)^\s*A\s+Report on Use of AI\s+5\s*$')
+        self.assertRegex(pages[4], r'(?m)^\s*A\s+Report on Use of AI Tools\s*$')
+        report = target / 'reports/VERIFY_REPORT.md'
+        shutil.copy2(original / 'reports/VERIFY_REPORT.md', report)
+        self.assertIn('bound to this revision', self.call('advance', ok=False))
+        report.write_text(sample.format(revised['revision']))
+        self.call('advance')
+        self.assertEqual(self.state()['stage'], 'DONE')
+        self.call('revise')
+        self.assertTrue((self.home / 'work-r3/paper/official.tex').exists())
+        (target / 'results/values.txt').write_text('independent')
+        self.root, self.wd = original, old_wd
+        self.assertEqual(guard.inventory(original), prior)
+        self.call('status')
 
 
 if __name__ == '__main__':

@@ -34,7 +34,7 @@
 
 > With seven buses, Schedule A misses the 10-minute target by two minutes. Schedule B cuts the mean wait to nine minutes but uses all eight buses. We therefore recommend B for morning service, with no bus left in reserve.
 
-段落长短由论证决定。不要按词数机械切分，不要连续套多层列表。标题只有一行解释就结束时，优先合并为行内短标题。标题下先有完整信息再换页。长条目自然换行，续行对齐正文，使用原生列表，不手敲圆点、数字、空格、强制换行或负间距。
+Task 执行[段落硬约束](../../5writing/task-pages.md#task-段落硬约束)。修改前先确认哪些条件、反例和数字必须一起读。超限先删同义复述，保留分母、方向、单位、引文及不利结果。不要按词数机械切分，不要连续套多层列表。标题只有一行解释就结束时，优先合并为行内短标题。标题下先有完整信息再换页。长条目自然换行，续行对齐正文，使用原生列表，不手敲圆点、数字、空格、强制换行或负间距。
 
 ## 可以回查的获奖原页
 
