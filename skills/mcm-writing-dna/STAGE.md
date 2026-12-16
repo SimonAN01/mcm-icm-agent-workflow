@@ -2,6 +2,8 @@
 
 DRAFT 已按本技能的章节和分层指南起草。冻结后不改图，发现问题回 DRAFT，所有重绘仍须经 [figures4papers](../3coding-visual/figure-gate.md)。
 
+按[公式与复算](../5writing/task-pages.md#公式与复算)保留推导所依赖的条件、式后解释和代入依据。缺主式或指标定义时回 DRAFT，在初稿修复后重新验证和冻结，禁止在候选稿补写或替换数学内容。
+
 本阶段只处理 paper-dna/，基线与初验 PDF 已由工作流建立。先读 [交接约束](references/handoff.md)。阅读原 PDF 和相应结果后，直接完成本轮英文编辑。按实际内容做有价值的改动，无须为了制造差异改动清晰原文。逐页检查并在最终报告说明采纳与保留的理由。
 
 读 [章节编辑](references/sections.md) 对应段、[题型与读者](references/tasks.md) 对应任务。需要核实风格倾向时查 [统计解读](references/reading.md) 与 [分组计数](references/counts.md)。只把论文当表达样本，不复制句子、独特比喻、数据或引文。不要将编辑说明、队号、统计、引用样本等写入论文。
