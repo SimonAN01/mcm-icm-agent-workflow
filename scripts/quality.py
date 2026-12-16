@@ -16,8 +16,10 @@ def defaults(tasks, bundled=False):
         sections += ['Notations', 'Data Preparation']
         sections += [f'Model {i}' for i in range(1, tasks + 1)]
     sections += ['Sensitivity Analysis', 'Strengths and Weaknesses', 'Conclusions']
-    return dict(sections=sections, body_pages=[23, 25], limit=25, memo='Memo',
-                memo_pages=[1, 2], references='References', ai='Report on Use of AI Tools',
+    # Reserve one page each for the summary, contents, memorandum and references.
+    limit = 25
+    return dict(sections=sections, body_pages=[1, limit - 4], limit=limit, memo='Memorandum',
+                memo_pages=[1, 1], references='References', ai='Report on Use of AI Tools',
                 rules='', variation='')
 
 

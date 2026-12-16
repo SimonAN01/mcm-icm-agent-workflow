@@ -92,7 +92,11 @@ bash run.sh /path/to/contest
 
 ## 固定论文结构
 
-init 生成 layout.json 后按[固定章法](skills/5writing/contest-pattern.md)替换旧章名，只允许 Task 区随题变化。非任务目录在开题和终审逐项核对。各问按[题型选择与图文衔接](skills/5writing/task-pages.md)组织。Our Work 与论文图表按[读图指南](skills/3coding-visual/visual-reference.md)设计。按题面总上限先扣除摘要、目录、文书、参考文献等实际占页，再安排引言至模型评价。可行时以 23–25 正文页为目标。脚本按导出文本找标题与页码，规则适用性、图表含义和 AI 披露要逐项复核。
+init 生成 layout.json 后按[固定章法](skills/5writing/contest-pattern.md)替换旧章名，只允许 Task 区随题变化。非任务目录在开题和终审逐项核对。各问按[题型选择与图文衔接](skills/5writing/task-pages.md)组织。Our Work 与论文图表按[读图指南](skills/3coding-visual/visual-reference.md)设计。
+
+新项目默认按 25 页计页上限预排。摘要、目录、Memorandum 和参考文献各占一页，正文可用 21 页。用满时正文为第 3–23 页，备忘录第 24 页，参考文献第 25 页。获豁免的 AI 报告从下一页开始。23–25 页是整份计页解答的软目标。
+
+init 保留已有的 layout.json。开写前按[当届计页规则](skills/_references/comap.md#已核对的版本)和[版面预算](skills/5writing/contest-pattern.md#开题先算可用版面)核对实际题面的文书要求和各部分占页。脚本按导出文本找标题与页码，规则适用性、图表含义和 AI 披露要逐项复核。
 
 ## 如何判断是否完成
 

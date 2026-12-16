@@ -56,6 +56,21 @@ class Workflow(unittest.TestCase):
     def state(self):
         return json.loads((self.wd / 'state.json').read_text())
 
+    def test_init_page_budget(self):
+        plan = json.loads((self.root / 'layout.json').read_text())
+        self.assertEqual((plan['limit'], plan['body_pages']), (25, [1, 21]))
+        self.assertEqual((plan['memo'], plan['memo_pages']), ('Memorandum', [1, 1]))
+
+    def test_init_preserves_existing_budget(self):
+        self.root = self.home / 'custom'
+        self.root.mkdir()
+        plan = self.root / 'layout.json'
+        original = (self.home / 'work/layout.json').read_text()
+        custom = json.dumps(dict(json.loads(original), memo='', body_pages=[1, 22]))
+        plan.write_text(custom)
+        self.call('init', '--template', self.template, '--tasks', '1', '--engine', 'pdflatex')
+        self.assertEqual(plan.read_text(), custom)
+
     def test_preserve_template(self):
         guard.validate_bundle()
         before = self.template.read_bytes()

@@ -37,7 +37,7 @@ python3 -B "$FLOW/scripts/workflow.py" "$P" init --template "$TEMPLATE" --tasks 
 
 | 顺序 | 工作 | 可以继续的条件 |
 |---|---|---|
-| 定篇幅 | 按[固定章法](skills/5writing/contest-pattern.md)在 init 后替换 layout.json 旧章名，锁定非 Task 目录并执行[篇幅与验收表](skills/5writing/contest-pattern.md#非任务章节的篇幅与验收)，按题面确定 N 个 Task，固定模板保留章序，按[建模](skills/2analysis-modeling/STAGE.md)展开全部小问和文书 | 每项有题面位置、验收标准、章节与页幅。按各问承担的建模工作[预估公式](skills/5writing/task-pages.md#公式预算与计数) |
+| 定篇幅 | 按[固定章法](skills/5writing/contest-pattern.md)在 init 后替换 layout.json 旧章名，按[计页预算](skills/5writing/contest-pattern.md#开题先算可用版面)核对 limit、body_pages、memo 和 memo_pages，锁定非 Task 目录并执行[篇幅与验收表](skills/5writing/contest-pattern.md#非任务章节的篇幅与验收)，按题面确定 N 个 Task，固定模板保留章序，按[建模](skills/2analysis-modeling/STAGE.md)展开全部小问和文书 | 每项有题面位置、验收标准、章节与页幅。按各问承担的建模工作[预估公式](skills/5writing/task-pages.md#公式预算与计数) |
 | 每问循环 | [求解与验证](skills/3coding-visual/STAGE.md) → 涉图先读 [figures4papers 技能](skills/scientific-figure-making/STAGE.md)并规划证据 → [用 Writing DNA 起草该节](skills/5writing/STAGE.md) | 每个定量 Task 先按[公式与复算](skills/5writing/task-pages.md#公式与复算)对照模型、实现和一个实际读数，再核图表、检验与本问答案。失败只暂停相关分支 |
 | 全篇联审 | 合并[示意图设计](skills/4drawio/STAGE.md)，所有图强制走 [figures4papers](skills/3coding-visual/figure-gate.md)。回填图文、文书及引用，最后写摘要 | 无图时说明理由。建模、结果及路线图报告齐备。AI 记录已对到稿件 |
 | 初验 | [逐页预览](skills/5writing/contest-pattern.md)并做[初验](skills/6verity/STAGE.md) | 最新实页核对完毕，reports/PAGE_REVIEW.json 对应本次 preview，才可冻结 |

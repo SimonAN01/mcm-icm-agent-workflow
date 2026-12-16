@@ -1,10 +1,16 @@
 # 固定美赛章法
 
-本仓库新稿默认采用下列英文骨架。把固定结构和题目特有的推理分开。新项目 init 生成的 layout.json 含旧章名。开写前按下方固定目录替换 sections，按实际题面核定页数、文书、报告与豁免。写清 rules 中的真实依据、限制和例外。variation 记录偏离默认值的具体原因。官方上限优先，23–25 个正文物理页是本工作流写作目标，并非主办方最低要求。达不到时先查缺失的推导、误差、反例与决策分析，禁止通过扩大行距、放大图、堆背景或插空行凑页。规定冲突时按可用篇幅设置目标，交代差额。
+本仓库新稿默认采用下列英文骨架。把固定结构和题目特有的推理分开。新项目 init 生成的 layout.json 含旧章名。开写前按下方固定目录替换 sections，按实际题面核定页数、文书、报告与豁免。写清 rules 中的真实依据、限制和例外。variation 记录偏离默认值的具体原因。当届限 25 页时，23–25 页仅作整份计页解答的内部软目标。篇幅较短先查必要推导、误差、反例与决策分析是否齐全。内容完整即可保留，禁止扩大行距、放大图、堆背景或插空行凑页。
 
 ## 开题先算可用版面
 
-在 plan.md 写出预计物理页范围。计页上限减去独占的摘要、目录、文书、参考文献、附录等页数，得到引言至 Model Evaluation 末页可用上限。例算 25 页内上述前四项各独占 1 页，正文最多 21 页。共享页面按实际排版只算一次，记录共页及纯正文页数。约束冲突先调 body_pages 并写明 variation，保留 limit、原模板和全部必交内容。
+按[当届规则与题面](../_references/comap.md#已核对的版本)在 plan.md 分列 PDF 总页数、计页解答页数和正文页数。正文指 Introduction 至 Model Evaluation。计页上限减去独占的摘要、目录、题面文书、参考文献、注释、附录和代码等页数，得到正文可用上限。共页只计一次，明确记录。只扣除当届明确豁免的内容。获豁免的 AI 使用报告在所有计页内容之后另起一页，正文引注和参考文献仍计页。
+
+**初始化后核对预算。** 新建 layout.json 默认 `limit=25`、`body_pages=[1, 21]`、`memo="Memorandum"`、`memo_pages=[1, 1]`。摘要、目录、备忘录和文献各独占 1 页时，正文最多 21 页，即 PDF 第 3–23 页。下界 1 仅用于检查正文非空。已有配置不会被覆盖，旧项目须核对这四个字段并在 variation 写明调整依据。
+
+题面或实际占页变化时重算上界。例如其他占页不变，文献占 2 页时正文上限降至 20 页。若题面指定两页备忘录且文献占 1 页，设置 `memo_pages=[2, 2]`、`body_pages=[1, 20]`。若无文书且文献占 1 页，设置 `memo=""`、`body_pages=[1, 22]`。各标题字段须与实际 PDF 一致。
+
+**备忘录默认一页。** 要求 Memorandum 且允许一页时，单独安排一页，memo_pages 设为 [1, 1]。溢页先精简技术细节和重复背景，保留受众、建议、依据、代价与执行条件。题面明确要求更长，或一页无法交代必答内容且题面允许扩展时，按实际要求调整并记录依据。未要求文书时将 memo 设为空串，不预扣该页。
 
 先给引言、假设与符号、灵敏度分析和模型评价留位，余下按各问的推导难度和独立证据分配。先做出[一节完整模型](STAGE.md)检查图、表、公式、列表和解释的节奏，再展开其他问题。每轮按实际页数调整，超页先删重复读数与背景，保留限制和不利结果。
 
@@ -139,13 +145,17 @@ A  Report on Use of AI               [有该报告且允许这种附录样式时
 
 ### 让实际章节与检查一致
 
-init 仍生成旧章名。新稿初始化后、开始写作前，更新项目 layout.json 的 sections 和 variation。以下为四问数据题的局部示例，只合并对应字段，保留其余配置。按题目增减 Task，冒号后接有内容的英文标题。无文书时 memo 设为空串。按原模板固定章序的项目保留原锚点，在对应章内安排任务小节。
+init 仍生成旧章名。新稿初始化后、开始写作前，更新项目 layout.json 的 sections 和 variation。以下为 2026 C 四问、四项各独占一页的局部示例，只合并对应字段，保留其余配置。另按实页设置 ai 和 references。按题目增减 Task，冒号后接有内容的英文标题。无文书时 memo 设为空串。按原模板固定章序的项目保留原锚点，在对应章内安排任务小节。
 
 ~~~json
 {
   "sections": ["Introduction", "Assumptions and Notations", "Task 1", "Task 2", "Task 3", "Task 4", "Sensitivity Analysis", "Model Evaluation"],
+  "limit": 25,
+  "body_pages": [1, 21],
   "memo": "Memorandum",
-  "variation": "Two-level task outline with unnumbered Strengths and Limitations under Model Evaluation."
+  "memo_pages": [1, 1],
+  "rules": "COMAP 2026 MCM Problem C, pp. 2–3. Up to 25 counted pages including a one- or two-page memo. No minimum length. The appended AI use report is excluded.",
+  "variation": "Four tasks. One page each for the summary, contents, memo and references leaves at most 21 body pages."
 }
 ~~~
 
