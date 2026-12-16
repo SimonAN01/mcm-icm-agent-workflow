@@ -109,7 +109,7 @@ init 生成 layout.json 后按[固定章法](skills/5writing/contest-pattern.md)
 
 新项目默认按 25 页计页上限预排。摘要、目录、Memorandum 和参考文献各占一页，正文可用 21 页。用满时正文为第 3–23 页，备忘录第 24 页，参考文献第 25 页。获豁免的 AI 报告从下一页开始。23–25 页是整份计页解答的软目标。
 
-题面要求一页 Memo 且允许插图时，可试排[海报式页脚](skills/5writing/task-pages.md#备忘录主题背景)。保留可选中的正文和连续页码，背景经 figures4papers 登记，只在该页出现。
+题面要求一页 Memo 且允许插图时，可试排[海报式整页信纸背景](skills/5writing/task-pages.md#备忘录主题背景)。保留可选中的正文和连续页码，背景经 figures4papers 登记，只在该页出现。
 
 init 保留已有的 layout.json。开写前按[当届计页规则](skills/_references/comap.md#已核对的版本)和[版面预算](skills/5writing/contest-pattern.md#开题先算可用版面)核对实际题面的文书要求和各部分占页。脚本按导出文本找标题与页码，规则适用性、图表含义和 AI 披露要逐项复核。
 
